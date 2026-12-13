@@ -1,0 +1,63 @@
+# Render Blueprint for the TaskFlow API and PostgreSQL database.
+#
+# 1. Push this repository to GitHub.
+# 2. Render Dashboard → New → Blueprint → select the repository.
+# 3. Set CORS_ORIGINS to the GitHub Pages origin, for example
+#    https://your-user.github.io (origin only, no repository path).
+# 4. Deploy, then point the frontend's VITE_API_URL at
+#    https://<service-name>.onrender.com/api.
+#
+# The service applies migrations and (optionally) the demo task seed on boot
+# because Render's free plan does not include pre-deploy commands.
+
+databases:
+  - name: taskflow-db
+    databaseName: taskflow
+    user: taskflow
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: taskflow-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taskflow-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_ISSUER
+        value: taskflow-api
+      - key: JWT_AUDIENCE
+        value: taskflow-web
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DB_AUTO_MIGRATE
+        value: "true"
+      - key: DB_AUTO_SEED
+        value: "true"
+      - key: RATE_LIMIT_MAX
+        value: "300"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "20"

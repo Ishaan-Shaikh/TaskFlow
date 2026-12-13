@@ -1,0 +1,40 @@
+{
+  "name": "taskflow-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TaskFlow REST API",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "db:reset": "node scripts/seed.js --reset",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:promote": "node scripts/promote-admin.js",
+    "smoke": "node scripts/smoke.js",
+    "test": "NODE_ENV=test node --test",
+    "test:watch": "NODE_ENV=test node --test --watch",
+    "test:db": "NODE_ENV=test TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgres://taskflow:taskflow@localhost:5433/taskflow_test} node --test --test-concurrency=1 test/postgresRepository.test.js test/postgresApi.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.2"
+  }
+}
